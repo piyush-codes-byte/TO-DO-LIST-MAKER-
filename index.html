@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>My To-Do List</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#dbeafe,#ede9fe);
+    margin: 0; padding: 35px 15px;
+    color: #1e293b;
+}
+.container {
+    max-width: 650px; margin: auto;
+    background: white; padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px #64748b30;
+}
+h1 { text-align: center; color: #4f46e5; }
+.subtitle { text-align: center; color: #64748b; margin-bottom: 25px; }
+input, select {
+    width: 100%; padding: 12px;
+    margin: 7px 0 15px; border: 1px solid #cbd5e1;
+    border-radius: 8px; outline: none;
+}
+label { font-weight: bold; font-size: 14px; }
+.radio { display: flex; gap: 18px; margin: 12px 0; }
+.radio input { width: auto; }
+button {
+    padding: 10px 15px; border: none;
+    border-radius: 8px; cursor: pointer;
+    color: white; background: #4f46e5;
+    margin: 4px;
+}
+button:hover { opacity: .8; }
+.clear { background: #64748b; }
+h2 { margin-top: 28px; }
+li {
+    list-style: none; background: #f8fafc;
+    padding: 15px; margin: 12px 0;
+    border-radius: 10px; border-left: 5px solid #6366f1;
+}
+li.done { border-left-color: #16a34a; background: #f0fdf4; }
+.done span { text-decoration: line-through; color: #16a34a; }
+li span { font-weight: bold; font-size: 17px; }
+.details { color: #64748b; font-size: 13px; margin: 9px 0; }
+.complete { background: #16a34a; }
+.edit { background: #d97706; }
+.delete { background: #dc2626; }
+@media(max-width: 450px) {
+    .container { padding: 18px; }
+    .radio { gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✦ My To-Do List</h1>
+    <p class="subtitle">Organize your day, one task at a time!</p>
+
+    <label>Task Name</label>
+    <input type="text" id="task" placeholder="What do you need to do?">
+
+    <label>Due Date</label>
+    <input type="date" id="date">
+
+    <label>Priority</label>
+    <div class="radio">
+        <label><input type="radio" name="priority" value="High" checked> High</label>
+        <label><input type="radio" name="priority" value="Moderate"> Moderate</label>
+        <label><input type="radio" name="priority" value="Low"> Low</label>
+    </div>
+
+    <label>Status</label>
+    <select id="status">
+        <option>Pending</option>
+        <option>Completed</option>
+    </select>
+
+    <button onclick="addTask()">+ Add Task</button>
+    <button class="clear" onclick="clearForm()">Clear</button>
+
+    <h2>My Tasks 📋</h2>
+    <ul id="list"></ul>
+</div>
+
+<script>
+let tasks = [], editIndex = -1;
+
+function addTask() {
+    let name = document.getElementById("task").value.trim();
+    let date = document.getElementById("date").value;
+    let priority = document.querySelector('input[name="priority"]:checked').value;
+    let status = document.getElementById("status").value;
+
+    if (name === "" || date === "") {
+        alert("Please enter task name and due date!");
+        return;
+    }
+
+    let task = {name, date, priority, status};
+
+    if (editIndex === -1) tasks.push(task);
+    else { tasks[editIndex] = task; editIndex = -1; }
+
+    clearForm();
+    displayTasks();
+}
+
+function displayTasks() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+        let li = document.createElement("li");
+        if (t.status === "Completed") li.className = "done";
+
+        let name = document.createElement("span");
+        name.textContent = t.name;
+        li.appendChild(name);
+
+        let details = document.createElement("p");
+        details.className = "details";
+        details.textContent = "📅 " + t.date + " | Priority: " + t.priority + " | " + t.status;
+        li.appendChild(details);
+
+        li.innerHTML += "";
+        let complete = document.createElement("button");
+        complete.className = "complete";
+        complete.textContent = "Complete";
+        complete.onclick = () => { tasks[i].status = "Completed"; displayTasks(); };
+
+        let edit = document.createElement("button");
+        edit.className = "edit";
+        edit.textContent = "Edit";
+        edit.onclick = () => {
+            document.getElementById("task").value = t.name;
+            document.getElementById("date").value = t.date;
+            document.querySelector('input[name="priority"][value="' + t.priority + '"]').checked = true;
+            document.getElementById("status").value = t.status;
+            editIndex = i;
+        };
+
+        let del = document.createElement("button");
+        del.className = "delete";
+        del.textContent = "Delete";
+        del.onclick = () => { tasks.splice(i, 1); displayTasks(); };
+
+        li.append(complete, edit, del);
+        list.appendChild(li);
+    });
+
+    if (tasks.length === 0) list.innerHTML = "<p style='color:#94a3b8;text-align:center'>No tasks yet. Add your first task!</p>";
+}
+
+function clearForm() {
+    document.getElementById("task").value = "";
+    document.getElementById("date").value = "";
+    document.getElementById("status").value = "Pending";
+    document.querySelector('input[name="priority"][value="High"]').checked = true;
+    editIndex = -1;
+}
+
+displayTasks();
+</script>
+</body>
+</html>
